@@ -319,6 +319,7 @@ fn build_settings_json(st: &Settings) -> Value {
     s.insert("wrapCodeBlocks".into(), st.wrap_code_blocks.into());
     s.insert("scrollToBottomOnSubmit".into(), st.scroll_to_bottom_on_submit.into());
     s.insert("fileLinks".into(), st.file_links.name().into());
+    s.insert("composerPills".into(), st.composer_pills.to_json());
     s.insert("spellcheck".into(), st.spellcheck.into());
     s.insert("spellcheckLanguageCount".into(), st.spellcheck_languages.len().into());
     s.insert("language".into(), language.map_or(Value::Null, Value::from));

@@ -537,6 +537,7 @@ fn pills_region(
 fn pills(s: &App, p: &Pal, id: &str) -> Vec<El> {
     // Background activity's Hidden takes the running work's capsule away (`activity-chips.tsx`).
     // The automations pill stays: it is the only sign that something will still wake the session.
+    // Only its own switch (Preferences › Timeline › Automations pill) hides it.
     let capsule = (s.settings.background_activity != crate::settings::BackgroundActivity::Off).then(|| crate::subagents::capsule(s, p, id)).flatten();
     // The timeline's edge rises over their row first, so a pill fades in only once nothing is
     // under it, and goes at once so the edge can come back down (t1129).

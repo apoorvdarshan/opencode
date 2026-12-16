@@ -30,8 +30,12 @@ fn wakes(row: &AutomationInfo, session: &str) -> bool {
             || matches!(&row.action, AutomationAction::Prompt { to: AutomationTarget::Session(to), .. } if to == session))
 }
 
-/// The open session's automations still to run, soonest first, each with its server.
+/// The open session's automations still to run, soonest first, each with its server. None while
+/// Preferences › Timeline turns the pill off, so its list and the list's Escape go with it.
 fn pending<'a>(s: &'a App, session: &str) -> Vec<(&'a ServerKey, &'a AutomationInfo)> {
+    if !s.settings.composer_pills.automations {
+        return Vec::new();
+    }
     let mut out: Vec<_> = s
         .kernel
         .slots

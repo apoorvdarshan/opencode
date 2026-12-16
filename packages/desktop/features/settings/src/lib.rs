@@ -36,7 +36,7 @@ pub use host::{
 };
 pub use jobs::{SettingsJob, SettingsReply, SettingsRequest, apply_reply, execute_request};
 pub use preferences::{PreferenceKey, PreferenceRow};
-pub use prefs::{BackgroundActivity, Choice, FileLinks, FollowUp, Navigation, Organize, QuestionSubmitKey, SOUNDS, Sounds, StartIn, TabGrouping, TimelineWidth, TitlebarPosition, Worktree};
+pub use prefs::{BackgroundActivity, Choice, ComposerPills, FileLinks, FollowUp, Navigation, Organize, QuestionSubmitKey, SOUNDS, Sounds, StartIn, TabGrouping, TimelineWidth, TitlebarPosition, Worktree};
 pub use types::{
     CODE_FONTS, DockPlacement, FONT_SIZE_DEFAULT, FONT_SIZE_MAX, FONT_SIZE_MIN, Font, NotifyKind, NotifyKinds, ReduceMotion, Renderer, RendererOverride, Scheme, TERMINAL_FONTS, TabLayout,
     TerminalMarkShell, TextRenderer, UI_FONTS, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, clamp_font_size, css_family, custom_name, font_index, step_zoom,
@@ -205,6 +205,8 @@ pub struct Settings {
     pub scroll_to_bottom_on_submit: bool,
     /// Preferences › Timeline › Open file links in (Rune's own `fileLinks`).
     pub file_links: FileLinks,
+    /// Preferences › Timeline › Automations pill and Media pill (Rune's own `composerPills`).
+    pub composer_pills: ComposerPills,
     /// Experimental › New navigation (`settings.v3` -> `navigation`, `opencode#67793`).
     pub new_navigation: new_navigation::NavigationSettings,
 }
@@ -282,6 +284,7 @@ impl Default for Settings {
             wrap_code_blocks: false,
             scroll_to_bottom_on_submit: true,
             file_links: FileLinks::default(),
+            composer_pills: ComposerPills::default(),
             new_navigation: new_navigation::NavigationSettings::default(),
         }
     }
@@ -362,6 +365,7 @@ impl Settings {
         m.insert("wrapCodeBlocks".into(), json!(self.wrap_code_blocks));
         m.insert("scrollToBottomOnSubmit".into(), json!(self.scroll_to_bottom_on_submit));
         m.insert("fileLinks".into(), json!(self.file_links.name()));
+        m.insert("composerPills".into(), self.composer_pills.to_json());
         m.insert("newNavigation".into(), self.new_navigation.to_json());
         Value::Object(m)
     }
@@ -463,6 +467,7 @@ impl Settings {
             wrap_code_blocks: v["wrapCodeBlocks"].as_bool().unwrap_or(false),
             scroll_to_bottom_on_submit: v["scrollToBottomOnSubmit"].as_bool().unwrap_or(d.scroll_to_bottom_on_submit),
             file_links: FileLinks::parse(v["fileLinks"].as_str()),
+            composer_pills: ComposerPills::from_json(&v["composerPills"]),
             new_navigation: new_navigation::NavigationSettings::from_json(
                 if v["newNavigation"].is_object() { &v["newNavigation"] } else { &v["navigation"] },
             ),

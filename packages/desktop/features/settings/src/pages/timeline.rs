@@ -1,7 +1,8 @@
 //! Settings › Preferences › Timeline (`settings/general/general.tsx`'s Timeline section,
 //! `settings/timeline-detail.tsx` and `.css`): Timeline detail, a five-stop scale over the
 //! presets with what the chosen one does, and Advanced, each activity's visibility, Group and
-//! Collapse; Timeline width; Background activity; and Changed files.
+//! Collapse; Timeline width; Background activity; the Automations and Media pills over the
+//! composer; and Changed files.
 
 use opencode_i18n::{key, t};
 use opencode_ui::focus::FocusExt;
@@ -86,6 +87,15 @@ pub(crate) const PREFERENCES: &[PreferenceRow] = &[
     )
     .section(TIMELINE)
     .keywords("capsule panel subagent shell background activity position alignment hidden left center right"),
+    // Rune's own (`opencode#71575`): the other pills over the composer, which Background activity doesn't hide.
+    timeline_switch("settings-automations-pill", "automations-pill-switch", key!("rune.settings.timeline.row.automationsPill.title"), key!("rune.settings.timeline.row.automationsPill.description"), |s| s.composer_pills.automations, |x, on| x.composer_pills.automations = on)
+        .keywords("pill composer automations scheduled wake hide")
+        .label_static(),
+    // The Media pill only shows with Experimental › Media in the timeline on.
+    timeline_switch("settings-media-pill", "media-pill-switch", key!("rune.settings.timeline.row.mediaPill.title"), key!("rune.settings.timeline.row.mediaPill.description"), |s| s.composer_pills.media, |x, on| x.composer_pills.media = on)
+        .keywords("pill composer media images files attachments count hide")
+        .label_static()
+        .visible(|st, _| st.transcript_media()),
     timeline_switch("settings-fold-user-messages", "fold-user-switch", key!("settings.timeline.row.foldUserMessages.title"), key!("settings.timeline.row.foldUserMessages.description"), |s| s.fold_user, |x, on| x.fold_user = on)
         .keywords("fold collapse long messages prompts read more")
         .label_static(),

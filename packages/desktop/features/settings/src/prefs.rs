@@ -440,3 +440,33 @@ choice! {
     /// Where a narrow window keeps its titlebar and view switcher (`general.mobileTitlebarPosition`).
     TitlebarPosition { Top => "top", "settings.general.row.mobileTitlebarBottom.title", Bottom => "bottom", "settings.general.row.mobileTitlebarBottom.title" } default Top
 }
+
+/// Preferences › Timeline's switches for the pills over the composer that Background activity
+/// doesn't cover (`opencode#71575`). Both are on by default.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ComposerPills {
+    /// The count of automations that will still wake the session.
+    pub automations: bool,
+    /// The Session media plugin's count. Its panel and `/media` stay.
+    pub media: bool,
+}
+
+impl Default for ComposerPills {
+    fn default() -> Self {
+        ComposerPills { automations: true, media: true }
+    }
+}
+
+impl ComposerPills {
+    pub fn to_json(self) -> serde_json::Value {
+        serde_json::json!({ "automations": self.automations, "media": self.media })
+    }
+
+    pub fn from_json(v: &serde_json::Value) -> ComposerPills {
+        let d = ComposerPills::default();
+        ComposerPills {
+            automations: v["automations"].as_bool().unwrap_or(d.automations),
+            media: v["media"].as_bool().unwrap_or(d.media),
+        }
+    }
+}

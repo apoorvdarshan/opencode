@@ -10,6 +10,8 @@ module.exports = plugin.defineWindow((ctx) => {
     const changed = ctx.CreateSignal();
     const state = { server: "", session: "", filter: "all", cursors: [], group: false, revision: 0 };
     const enabled = () => Diagnostics.Get("media.enabled") === "on";
+    // Preferences › Timeline › Media pill hides only the pill; the panel and /media stay.
+    const pillShown = () => Diagnostics.Get("media.pill") !== "off";
     const kinds = ["image", "video", "audio", "document"];
 
     function select(session) {
@@ -81,7 +83,7 @@ module.exports = plugin.defineWindow((ctx) => {
         show(props) {
             // Resource retries 503 while plugins start. A disabled index also returns 503;
             // avoid those extra reads just to put a count in the composer.
-            if (!props.sessionId || !enabled() || !Diagnostics.Get("media.indexed")) return null;
+            if (!props.sessionId || !enabled() || !pillShown() || !Diagnostics.Get("media.indexed")) return null;
             select(props.sessionId);
             const res = page(props.sessionId, "all", "");
             const counts = res.json && res.json.counts;
