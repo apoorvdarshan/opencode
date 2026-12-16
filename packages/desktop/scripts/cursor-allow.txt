@@ -112,3 +112,6 @@ apps/desktop/src/plugin_host/runtime/trust.rs | selectable | 1 | a plugin's orig
 apps/desktop/src/surfaces/browser/prompts/view.rs | selectable | 1 | a page prompt's message: packages/gui-plugins/src/browser/refusal-bar.tsx:102 select-text
 apps/desktop/src/session/composer/location_missing/view.rs | selectable | 1 | the missing location's path: packages/app/src/session/composer/location-missing.css:46 user-select: text
 apps/desktop/src/surfaces/automations/parts.rs | selectable | 1 | Automations inspector content box (prompt/code/output): packages/app/src/automations/view.tsx:251 select-text
+
+# The hand on every pressable control, only while Settings › Appearance › Pointer cursor on clickable elements is on
+apps/desktop/src/shell/view/mod.rs | press_cursor | 1 | opt-in, off by default (opencode#70603): off keeps Desktop's reset above

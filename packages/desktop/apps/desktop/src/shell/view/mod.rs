@@ -213,6 +213,12 @@ pub fn app(s: &App, cx: &mut Cx<App>) -> El {
     // Every button, link and tab is a Tab stop in document order, and dialogs open focused, as
     // in Desktop's DOM.
     cx.web_focus();
+    // Settings › Appearance › Pointer cursor on clickable elements (`opencode#70603`): buttons,
+    // rows and menu items without a cursor of their own show the hand. Off, the hand stays
+    // reserved for links, as Desktop's reset has it (`scripts/cursor-allow.txt`).
+    if s.settings.pointer_cursor {
+        cx.press_cursor(rune::Cursor::Pointer);
+    }
     // The debug bar's FOCUS: every control shows its focus ring.
     if rune::Tracked::untracked(&s.plugins).force_focus {
         cx.force_focus_rings();

@@ -1,6 +1,6 @@
 //! Settings › Appearance (`settings/appearance/appearance.tsx`): Color scheme, Theme (with Learn
 //! more), the UI, Code and Terminal fonts as 220 pt fields in their own faces, Zoom, Reduce
-//! motion, Smooth timeline, Text rendering, and Renderer.
+//! motion, Smooth timeline, Pointer cursor, Text rendering, and Renderer.
 
 use opencode_i18n::{key, t};
 use opencode_ui::palette::Pal;
@@ -234,7 +234,19 @@ const SMOOTH_TIMELINE: PreferenceRow = PreferenceRow::switch(
 .read_host(|host| host.settings().effective_smooth_timeline(host.is_settled_software()))
 .keywords("motion animation pending working queue steer tray delivery");
 
-pub(crate) const PREFERENCES: &[PreferenceRow] = &[COLOR_SCHEME, REDUCE_MOTION, SMOOTH_TIMELINE];
+/// The hand over every pressable control without a cursor of its own, not only links
+/// (`opencode#70603`). Off keeps Desktop's reset (`scripts/cursor-allow.txt`).
+const POINTER_CURSOR: PreferenceRow = PreferenceRow::switch(
+    PreferencePage::Appearance,
+    PreferenceKey::new("settings-pointer-cursor", "pointer-cursor-switch"),
+    key!("rune.settings.appearance.row.pointerCursor.title"),
+    key!("rune.settings.appearance.row.pointerCursor.description"),
+    |s| s.pointer_cursor,
+    |x, on| x.pointer_cursor = on,
+)
+.keywords("cursor pointer hand mouse click clickable buttons links");
+
+pub(crate) const PREFERENCES: &[PreferenceRow] = &[COLOR_SCHEME, REDUCE_MOTION, SMOOTH_TIMELINE, POINTER_CURSOR];
 
 fn pick_text_renderer(s: &mut dyn SettingsHost, id: &str, _tx: &mut Tx) {
     s.set_text_renderer(TextRenderer::parse(Some(id)));
@@ -348,6 +360,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
         ),
         preferences::render_row(s, p, &REDUCE_MOTION),
         preferences::render_row(s, p, &SMOOTH_TIMELINE),
+        preferences::render_row(s, p, &POINTER_CURSOR),
         (
             "settings-text-renderer",
             setting(

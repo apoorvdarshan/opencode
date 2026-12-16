@@ -76,6 +76,8 @@ pub struct Settings {
     /// Desktop's colour theme id (`opencode_ui::themes`); `oc-2` is OpenCode's own.
     pub theme: String,
     pub reduce_motion: ReduceMotion,
+    /// Appearance › Pointer cursor on clickable elements (`opencode#70603`); off by default.
+    pub pointer_cursor: bool,
     /// Appearance › Text rendering: how Rune rasterises text ([`TextRenderer`]).
     pub text_renderer: TextRenderer,
     /// Appearance › Renderer: whether Rune draws on the GPU, CPU, or picks automatically ([`Renderer`]).
@@ -223,6 +225,7 @@ impl Default for Settings {
             project_auto_accept: BTreeMap::new(),
             theme: opencode_ui::themes::DEFAULT.into(),
             reduce_motion: ReduceMotion::default(),
+            pointer_cursor: false,
             text_renderer: TextRenderer::default(),
             renderer: Renderer::default(),
             terminal_font: 3,
@@ -328,6 +331,7 @@ impl Settings {
         m.insert("permissions".into(), json!({ "autoApprove": self.auto_accept, "projects": self.project_auto_accept }));
         m.insert("theme".into(), json!(self.theme));
         m.insert("reduceMotion".into(), json!(self.reduce_motion.name()));
+        m.insert("pointerCursor".into(), json!(self.pointer_cursor));
         m.insert("textRenderer".into(), json!(self.text_renderer.name()));
         m.insert("renderer".into(), json!(self.renderer.name()));
         m.insert("terminalFont".into(), json!(self.terminal_font));
@@ -386,6 +390,7 @@ impl Settings {
             project_auto_accept: v["permissions"]["projects"].as_object().map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_bool()?))).collect()).unwrap_or_default(),
             theme: theme_id(v["theme"].as_str().unwrap_or_default()),
             reduce_motion: ReduceMotion::parse(v["reduceMotion"].as_str()),
+            pointer_cursor: v["pointerCursor"].as_bool().unwrap_or(false),
             text_renderer: TextRenderer::parse(v["textRenderer"].as_str()),
             renderer: Renderer::parse(v["renderer"].as_str()),
             terminal_font: v["terminalFont"].as_u64().map_or(3, |i| (i as usize).min(TERMINAL_FONTS.len() - 1)),

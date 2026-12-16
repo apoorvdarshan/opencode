@@ -5,7 +5,8 @@
 // in scripts/cursor-allow.txt with the official line that justifies it:
 //   - a `.cursor(...)` call, by the `Cursor::` variants it names (`dynamic` when it names none);
 //   - a text link, `.link(...)`: Rune shows the hand over it unless a `.cursor(...)` follows;
-//   - selectable text, `.selectable(...)`: Rune shows the I-beam over it.
+//   - selectable text, `.selectable(...)`: Rune shows the I-beam over it;
+//   - a press cursor, `.press_cursor(...)`: Rune shows it over every pressable element that sets none.
 // One line per file and kind: `path | kind | count | reason`. A call the list doesn't have, a count
 // that differs, and a line whose calls are gone all fail: the list is exact, not a ceiling.
 // Text fields (the I-beam) and what Rune's kit sets inside its own components are not listed.
@@ -34,10 +35,10 @@ for (const f of gitLsFiles(root, "apps/*.rs", "crates/*.rs", "features/*.rs")) {
   const full = join(root, f);
   if (!existsSync(full)) continue;
   const raw = readFileSync(full, "utf8");
-  if (!/\.(cursor|link|selectable)\s*\(/.test(raw)) continue;
+  if (!/\.(cursor|link|selectable|press_cursor)\s*\(/.test(raw)) continue;
   const src = stripRust(raw, { blankStrings: true });
   const lineOf = (i) => src.slice(0, i).split("\n").length;
-  for (const m of src.matchAll(/\.(cursor|link|selectable)\s*\(/g)) {
+  for (const m of src.matchAll(/\.(cursor|link|selectable|press_cursor)\s*\(/g)) {
     const open = m.index + m[0].length - 1;
     if (m[1] !== "cursor") {
       add(f, m[1], lineOf(m.index));
